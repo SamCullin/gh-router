@@ -18,8 +18,8 @@
 ```text
 Install and configure gh-router for me.
 
-Use Homebrew to install it with `brew install --cask SamCullin/tap/gh-router`.
-Confirm that `gh-router --version`, `ghr --version`, `gh router llm-text`, and
+Use Homebrew to install it with `brew install SamCullin/tap/gh-router`.
+Confirm that `gh-router --version`, `ghr --version`, `ghr router llm-text`, and
 `ghrllm.text` work.
 
 Ask me which local account labels I need. For each account, run
@@ -100,15 +100,22 @@ operation surface when an explicit router binary is preferable.
 
 ## Installation
 
-### Homebrew Cask
+### Homebrew
 
-Tagged releases publish checksum-verified archives for macOS and Linux and update the cask in [`SamCullin/homebrew-tap`](https://github.com/SamCullin/homebrew-tap):
+On macOS (Apple Silicon and Intel) and Linux, Homebrew verifies the SHA-256
+checksum of the release source archive and compiles it locally. Homebrew
+installs Go for the build and the GitHub CLI for use with the router.
+If you have the old cask, follow the [migration steps](#migrating-from-the-cask) first.
 
 ```bash
-brew install --cask SamCullin/tap/gh-router
+brew install SamCullin/tap/gh-router
 ```
 
-The cask installs three commands:
+The prebuilt macOS binaries on GitHub lack Developer ID signing and
+notarisation. If Gatekeeper blocks a download, keep quarantine and
+Gatekeeper enabled and use the source formula.
+
+The formula installs three commands:
 
 - `gh-router`, the full command name
 - `ghr`, the shorthand for `gh-router`
@@ -151,15 +158,30 @@ Upgrade later with:
 
 ```bash
 brew update
-brew upgrade --cask gh-router
+brew upgrade SamCullin/tap/gh-router
 ```
 
-If you installed `gh-router` as a Formula before the cask migration, migrate it once:
+### Migrating from the cask
+
+The v0.6.1 cask and the formula install the same commands. First run
+`brew update` and confirm `brew info --formula SamCullin/tap/gh-router`
+shows the source formula. If Homebrew requests trust, review the
+[formula in the tap](https://github.com/SamCullin/homebrew-tap/blob/main/Formula/gh-router.rb)
+before trusting it.
+
+If you enabled the optional `gh` override, run
+`gh-router override uninstall` before removing the cask. Use the same
+`--path` if you selected a custom target.
 
 ```bash
-brew uninstall gh-router
-brew install --cask SamCullin/tap/gh-router
+brew uninstall --cask gh-router
+brew install SamCullin/tap/gh-router
+gh-router --version
+ghr --version
 ```
+
+This preserves your configuration and accounts. If you previously used the
+override, run `gh-router override install` again after migration.
 
 ### From source
 

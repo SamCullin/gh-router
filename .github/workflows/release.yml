@@ -14,6 +14,9 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
       - name: Set up Go
         uses: actions/setup-go@v7
         with:
@@ -26,4 +29,22 @@ jobs:
           args: release --clean
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          HOMEBREW_TAP_GITHUB_TOKEN: ${{ secrets.HOMEBREW_TAP_GITHUB_TOKEN }}
+      - name: Generate source formula
+        run: bash scripts/homebrew-formula.sh > dist/gh-router.rb
+      - name: Check out Homebrew tap
+        uses: actions/checkout@v7
+        with:
+          repository: SamCullin/homebrew-tap
+          token: ${{ secrets.HOMEBREW_TAP_GITHUB_TOKEN }}
+          path: tap
+      - name: Replace the cask and update the formula
+        working-directory: tap
+        run: |
+          mkdir -p Formula
+          cp ../dist/gh-router.rb Formula/gh-router.rb
+          git rm --ignore-unmatch Casks/gh-router.rb
+          git add Formula/gh-router.rb
+          if git diff --cached --quiet; then exit 0; fi
+          git -c user.name='github-actions[bot]' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -m "Update gh-router formula to $GITHUB_REF_NAME"
+          git push
