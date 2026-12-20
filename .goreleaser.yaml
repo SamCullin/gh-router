@@ -21,6 +21,12 @@ builds:
     ldflags:
       - -s -w -X github.com/SamCullin/gh-router/internal/version.Version={{.Version}}
 
+source:
+  enabled: true
+  format: tar.gz
+  name_template: "{{ .ProjectName }}-{{ .Version }}"
+  prefix_template: "{{ .ProjectName }}-{{ .Version }}/"
+
 archives:
   - formats:
       - tar.gz
@@ -31,17 +37,3 @@ checksum:
 
 changelog:
   sort: asc
-
-homebrew_casks:
-  - repository:
-      owner: SamCullin
-      name: homebrew-tap
-      token: "{{ .Env.HOMEBREW_TAP_GITHUB_TOKEN }}"
-    directory: Casks
-    binaries:
-      - gh-router
-    homepage: https://github.com/SamCullin/gh-router
-    description: Deterministic GitHub CLI account routing
-    custom_block: |
-      binary "gh-router", target: "ghr"
-      binary "gh-router", target: "ghrllm.text"

@@ -6,8 +6,8 @@ What gh-router does:
 - This matters when multiple agents run at the same time and use different GitHub accounts.
 
 Install:
-1. Run `brew install --cask SamCullin/tap/gh-router`.
-2. Confirm that `gh-router --version`, `ghr --version`, `gh router llm-text`, and `ghrllm.text` work.
+1. Run `brew install SamCullin/tap/gh-router`. Homebrew builds the tagged source locally.
+2. Confirm that `gh-router --version`, `ghr --version`, `ghr router llm-text`, and `ghrllm.text` work.
 3. Do not ask the user for a token and do not print credential files.
 
 Set up accounts:

@@ -29,3 +29,30 @@ jobs:
         run: go vet ./...
       - name: Build
         run: go build ./cmd/gh-router
+
+  homebrew:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-go@v7
+        with:
+          go-version-file: go.mod
+      - uses: goreleaser/goreleaser-action@v7
+        with:
+          version: "~> v2"
+          args: release --snapshot --clean
+      - name: Install and test the formula from the local source archive
+        shell: bash
+        run: |
+          brew tap-new --no-git local/gh-router-test
+          formula="$(brew --repository local/gh-router-test)/Formula/gh-router.rb"
+          bash scripts/homebrew-formula.sh |
+            sed "s|https://github.com/SamCullin/gh-router/releases/download/v[^/]*/|file://$PWD/dist/|" > "$formula"
+          if brew command trust >/dev/null 2>&1; then
+            brew trust --formula local/gh-router-test/gh-router
+          fi
+          brew install --build-from-source local/gh-router-test/gh-router
+          brew test local/gh-router-test/gh-router

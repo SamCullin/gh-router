@@ -13,6 +13,7 @@ func TestPrintLLMPrompt(t *testing.T) {
 	prompt := output.String()
 	for _, expected := range []string{
 		"You are helping a user install and configure gh-router.",
+		"brew install SamCullin/tap/gh-router",
 		"gh router llm-text",
 		"Never use `gh auth switch`",
 	} {

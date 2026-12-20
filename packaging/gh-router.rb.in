@@ -1,0 +1,28 @@
+# Generated from SamCullin/gh-router. Edit packaging/gh-router.rb.in upstream.
+class GhRouter < Formula
+  desc "Deterministic GitHub CLI account routing"
+  homepage "https://github.com/SamCullin/gh-router"
+  url "https://github.com/SamCullin/gh-router/releases/download/v@VERSION@/gh-router-@VERSION@.tar.gz"
+  version "@VERSION@"
+  sha256 "@SHA256@"
+  license "MIT"
+
+  depends_on "go" => :build
+  depends_on "gh"
+
+  allow_network_access! :build
+
+  def install
+    ENV["CGO_ENABLED"] = "0"
+    system "make", "build", "VERSION=#{version}"
+    bin.install "bin/gh-router"
+    bin.install_symlink "gh-router" => "ghr"
+    bin.install_symlink "gh-router" => "ghrllm.text"
+  end
+
+  test do
+    assert_equal "gh-router #{version}", shell_output("#{bin}/gh-router --version").strip
+    assert_equal "gh-router #{version}", shell_output("#{bin}/ghr --version").strip
+    assert_match "You are helping a user install", shell_output("#{bin}/ghrllm.text")
+  end
+end
